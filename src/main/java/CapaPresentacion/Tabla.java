@@ -4,6 +4,10 @@
  */
 package CapaPresentacion;
 
+import CapaLogica.Persona;
+import CapaPersistencia.DocenteDAO;
+import java.util.List;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -14,14 +18,51 @@ public class Tabla extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Tabla.class.getName());
     
-    DefaultTableModel modelo;
-    /**
-     * Creates new form Tabla
-     */
-    public Tabla() {
-        initComponents();
-    }
+        
+   private DocenteDAO dao = new DocenteDAO(); // Instancia DAO
+   
+   public Tabla() {
+    initComponents();
+    setLocationRelativeTo(null);
+    refreshTable(); 
+}
 
+public void refreshTable() {
+    try {
+        List<Persona> lista = dao.listarDocentesConInasistencia();
+        
+        // Crea el modelo con columnas
+        DefaultTableModel model = new DefaultTableModel(
+            new Object[]{"ci", "nombre", "apellido", "tarea", "grupo", "hora", "fecha inicio", "fecha fin"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // Solo lectura
+            }
+        };
+
+        // Llena las filas
+        for (Persona d : lista) {
+            model.addRow(new Object[]{
+                d.getCi(),
+                d.getNombre(),
+                d.getApellido(),
+                d.getTarea(),
+                d.getGrupo(),
+                d.getHora(),
+                d.getFechaInicio(),
+                d.getFechaFin()
+            });
+        }
+
+        // Asigna al JTable 
+        Tabla.setModel(model);
+        
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        e.printStackTrace(); // Para ver el error en consola
+    }
+}
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

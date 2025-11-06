@@ -7,7 +7,9 @@ package CapaPresentacion;
 import CapaException.personaException;
 import CapaLogica.Fachada;
 import CapaLogica.Persona;
+import CapaPersistencia.DocenteDAO;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JOptionPane;
@@ -28,18 +30,47 @@ public class VentanaIngreso extends javax.swing.JFrame {
      */
     public VentanaIngreso() {
         initComponents();
+        setLocationRelativeTo(null);
+        refreshTable();
         modelo = (DefaultTableModel) Tabla.getModel();
     }
+    
+    private DocenteDAO dao = new DocenteDAO();
 
-private void configurarTabla() {
-    String[] columnas = {"CI", "Nombre", "Apellido", "Tarea", "Grupo", "Hora", "FechaInicio","FechaFin"};
-    modelo = new DefaultTableModel(null, columnas) {
-        @Override
-        public boolean isCellEditable(int i, int c) {
-            return false;
+public void refreshTable() {
+    try {
+        List<Persona> lista = dao.listarDocentesConInasistencia();
+        
+        // Crea el modelo con columnas
+        DefaultTableModel model = new DefaultTableModel(
+            new Object[]{"ci", "nombre", "apellido", "tarea", "grupo", "hora", "fecha inicio", "fecha fin"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // Solo lectura
+            }
+        };
+
+        // Llena las filas
+        for (Persona d : lista) {
+            model.addRow(new Object[]{
+                d.getCi(),
+                d.getNombre(),
+                d.getApellido(),
+                d.getTarea(),
+                d.getGrupo(),
+                d.getHora(),
+                d.getFechaInicio(),
+                d.getFechaFin()
+            });
         }
-    };
-    Tabla.setModel(modelo);
+
+        // Asigna al JTable 
+        Tabla.setModel(model);
+        
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        e.printStackTrace(); // Para ver el error en consola
+    }
 }
     private void limpiarCamposYTabla() {
         nombre.setText("");
@@ -305,7 +336,7 @@ private void configurarTabla() {
                 JOptionPane.showMessageDialog(this, "no se pudo guardar tus datos");
             }
         }
-
+        refreshTable();
     }//GEN-LAST:event_btnguardarActionPerformed
 
     private void btneliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btneliminarActionPerformed
@@ -322,7 +353,7 @@ private void configurarTabla() {
                 Logger.getLogger(Persona.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
-        // TODO add your handling code here:
+        refreshTable();
     }//GEN-LAST:event_btneliminarActionPerformed
 
     private void btnMostrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMostrarActionPerformed
